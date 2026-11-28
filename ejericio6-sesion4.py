@@ -232,3 +232,209 @@ def ejec_prueba_corridas():
     print(f"Media esperada de corridas: {mu_co:.4f}")
     print(f"Estdistico Z0 Caclulado: {Z0:.4f}")
     print(f"Dictamen final: {'Aprobado (Sin patrones de tendencia)' if pasa else 'Rechazado'}")
+
+#Generaciòón de varibales aleatorias no-uniformes
+def ejec_transformacion_inversa():
+    """
+    Genera valores de una distribuciòn exponencial continua resolviendo F(X) = r: x = -ln(1-r)/lamda
+    """
+    print("\n"+"="*65)
+    print("Método de la transformaciòn inversa (exponencial)")
+    print("="*65)
+    print("Formula aplicada X = -ln(1-r)/lamda")
+
+    lamnda_param = 2.0 # TAsa de atencion o arribos (ej. 2 eventos por minuto)
+    np.random.seed(42) #Fijamos semilla para la reproductibilidad
+
+    #Generamos 5 números pseudoaleatorios uniformes r_i en (0,1)
+    r_valores = np.random.uniform (0,1,5)
+
+    #Transformaciòn matematica a la distribucion objetiva (exponencial)
+    x_variables = -np.log(1-r_valores)/lamnda_param
+
+    #Organizaciòn en DataFrame
+    df = pd.DataFrame({
+        'i': range (1,6),
+        'r_i (Unifrome 0,1)': np.round(r_valores, 4),
+        'Xi (Exponencial Generada)': np.round(x_variables,4)
+    })
+
+    print(f"\nTasa parametrizada (Lamda) = {lamnda_param} eventos/minuto")
+    print(df.to_string(index=False))
+    print("\nAplicación: Modela tiempos entre llegadas de clientes o tiempos de servicios.")
+
+def ejec_metodo_rechazo():
+    """
+    Genera variables aleatorias con funciòn de densidad f(X) = 2x en el intervalo usando una funciòn
+    envolvente g(x) = 1 (Uniforme) y un multiplicador M=2
+    """
+
+    print("\n"+"="*65)
+    print("Mètodo de aceptaciòn y rechazo")
+    print("="*65)
+    print("Funciòn objetivo: f(x) = 2x en | envolvente g(x) = 1 | M = 2")
+
+    M = 2.0
+    aceptados = []
+    intentos = 0
+
+    np.random.seed(10)
+
+    #Bucle de muestreo hasta obtener 5 variables válidas
+    while len(aceptados) < 5:
+        intentos += 1
+        r1 = np.random.uniform (0,1) #r1 propone la coordenada X candidata
+        r2 = np.random.uniform (0,1) #r2 actua como filto probabilistico
+        fx = 2 * r1 #Evaluamos f(x) en el valor candidato
+        gx = 1.0 #Evaluamos la funcion envolvente g(x)
+
+        #Condicion de aceptación: r2 <= f(x) / (M*g(x))
+        if r2 <= fx / (M * gx):
+            aceptados.append({
+                'Intento': intentos,
+                'r1 (Candidato x)': round(r1, 4),
+                'r2 (Filtro)': round(r2, 4),
+                'X_Aceptado': round(r1, 4)
+            })
+
+    df = pd.DataFrame(aceptados)
+    print(f"\nResultados (Obtenidas 5 varibalesen {intentos} intentos toales):")
+    print(df.to_string(index=False))
+    print(f"\nEficiencia observada del algoritmo: {(5/intentos) * 100:.1} % de aceptación.")
+
+def ejec_metodo_composicion():
+    """
+    Genera una variable aleatoria triangular simetrica en sumando dos variables uniformes
+    indepedientes: X = r1 + r2
+    """
+
+    print("\n"+"="*65)
+    print("Metodo de composiciòn (distribuciones uniformes)")
+    print("="*65)
+    print("Mecanica: X = r1 + r2 (Composicion de 2 distribuciones uniformes)")
+
+    np.random.seed(15)
+    registros = []
+
+    #Generamos 5 variables compuestas
+    for i in range(1,6):
+        r1 = np.random.uniform(0,1) #Primera componente uniforme
+        r2 = np.random.uniform(0,1) #Segunda componente uniforme
+        x = r1 + r2 #Composicion por suma
+
+        registros.append({
+            'i': i,
+            'r1 (Uniforme 1)': round(r1, 4),
+            'r2 (Uniforme 2)': round(r2, 4),
+            'X_Triangular': round(x,4)
+        })
+
+    df = pd.DataFrame(registros)
+    print(df.to_string(index=False))
+    print("\nAplicacion: Modela duracines de proyectos (PERT) con estimaciones pesimistas y optimistas")
+
+#Control de navegaciòn y menus interactivos
+def pausa():
+    #Detiene la consola para permitir la lectura de resultados antes de limpiar la pantalla
+    input("\n[Presiona ENTER para regresar al submenú...]")
+
+def menu_colas():
+    #Submenú interactivo para la Unidad 1&7
+    while True:
+        print("\n"+"-"*50)
+        print("Unidad 1 & 7: Sistemas de Lineas de Espera")
+        print("-"*50)
+        print("1. Simulación de ventanilla (eventos discretos)")
+        print("B. Regresar al Menú princial")
+        print("Q. Salir del programa")
+
+        opc = input("\Selecciona una opcion: ").strip().lower()
+        if opc == '1': ejec_colas_caja(); pausa()
+        elif opc == 'b': break
+        elif opc in ['q', 'exit']: sys.exit(0)
+        else: print("Opcion no valida. Intenta de nuevo.")
+
+def menu_generadores():
+    #Submenú interactivo para la Unidad 3
+    while True:
+        print("\n"+"-"*50)
+        print("Unidad 3: Generadores pseudoaleatorios")
+        print("-"*50)
+        print("1. Algoritmo Congruencial Mixto")
+        print("B. Regresar al Menú princial")
+        print("Q. Salir del programa")
+
+        opc = input("\Selecciona una opcion: ").strip().lower()
+        if opc == '1': ejec_congurecial_mixto; pausa()
+        elif opc == 'b': break
+        elif opc in ['q', 'exit']: sys.exit(0)
+        else: print("Opcion no valida. Intenta de nuevo.")
+
+def menu_pruebas():
+    #Submenú interactivo para la Unidad 4
+    while True:
+        print("\n"+"-"*50)
+        print("Unidad 4: Pruebas Estadisticas de Aleatoriedad")
+        print("-"*50)
+        print("1. Prueba 4.1: Promedios (Uniformidad Z)")
+        print("2. Prueba 4.5: Kolmogrov-Smirnov (Uniformidad K-S)")
+        print("3. Prueba 4.6: Poker (Independencia para 3 digitos)")
+        print("4. Prueba 4.7: Corridas Arriba/Abajo (Independencia)")
+        print("B. Regresar al Menú princial")
+        print("Q. Salir del programa")
+
+        opc = input("\Selecciona una opcion: ").strip().lower()
+        if opc == '1': ejec_prueba_promedio; pausa()
+        elif opc == '2': ejec_prueba_ks; pausa()
+        elif opc == '3': ejec_prueba_poker; pausa()
+        elif opc == '4': ejec_prueba_corridas; pausa()
+        elif opc == 'b': break
+        elif opc in ['q', 'exit']: sys.exit(0)
+        else: print("Opcion no valida. Intenta de nuevo.")
+
+def menu_variables():
+    #Submenú interactivo para la Unidad 5
+    while True:
+        print("\n"+"-"*50)
+        print("Unidad 5: Generación de Variables No-Uniformes")
+        print("-"*50)
+        print("1. Prueba 5.1: Metodo de la Transformacion Inversa")
+        print("2. Prueba 5.2: Metodo de Aceptación y Rechazo")
+        print("3. Prueba 5.3: Metodo de Composicion")
+        print("B. Regresar al Menú princial")
+        print("Q. Salir del programa")
+
+        opc = input("\Selecciona una opcion: ").strip().lower()
+        if opc == '1': ejec_transformacion_inversa; pausa()
+        elif opc == '2': ejec_metodo_rechazo; pausa()
+        elif opc == '3': ejec_metodo_composicion; pausa()
+        elif opc == 'b': break
+        elif opc in ['q', 'exit']: sys.exit(0)
+        else: print("Opcion no valida. Intenta de nuevo.")
+
+def menu_principal():
+    #Bucle principal de ejecucion del programa
+    while True:
+        print("\n"+"="*65)
+        print("Suite de Simulacion de Sistemas - Menú principal")
+        print("="*60)
+        print("1. Unidad 1 & 7: Teoria de Colas (Líneas de Espera)")
+        print("2. Unidad 3: Generación de Números Pseudoaleatorios")
+        print("3. Unidad 4: Pruebas Estadisticas de Aleatoriedad")
+        print("4. Unidad 5: Variables Aleatorias No-Uniforme")
+        print("Q. Salir del programa")
+        print("="*65)
+
+        opc = input("\nSelecciona un tema o accion: ").strip().lower()
+        if opc == '1': menu_colas()
+        elif opc == '2': menu_generadores()
+        elif opc == '3': menu_pruebas()
+        elif opc == '4': menu_variables()
+        elif opc in ['q', 'exit']:
+            print("\n¡Gracias por usar la Suite de Simulacion! Exito en tu proxima clase\n")
+            break
+        else: print("Opcion no valida. Por favor ingresa 1,2,3,4 o Q")
+
+#Punto de Entrada del programa
+if __name__ == "__main__":
+    menu_principal()
