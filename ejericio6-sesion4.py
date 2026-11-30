@@ -16,32 +16,35 @@ from scipy import stats
 # 1. Módulos de unidad 1&7: Líneas de espera
 
 def ejec_colas_caja():
-    #Simulación de ventanilla única (Eventos Discretos)
     print("\n" + "="*65)
-    print("Simulaciòn de colas en ventanilla")
+    print("SIMULACIÓN DE COLAS EN VENTANILLA (EVENTOS DISCRETOS)")
     print("="*65)
-
-    #Tiempos de llegada y servicio predeterminados
-    llegadas = [0,2,3,5]
-    servicios = [2,4,2,3]
-
+    
+    # 1. Verifica que ambas listas tengan la misma cantidad de elementos
+    llegadas = [0, 2, 3, 5]
+    servicios = [3, 4, 2, 3]
+    
     t_inicio, t_espera, t_salida, t_sistema = [], [], [], []
     t_caja_libre = 0
-
-    for arr, dur in zip (llegadas, servicios):
-        inicio = max(arr, t_caja_libre) #Entra cuando llega o cuando se libera la caja
-        espera = inicio - arr #Minutos perdidos en la fila
-        salida = inicio + dur #Minuto en que se retira
-        sistema = salida - arr #Estancia total
-
-    t_inicio.append(inicio)
-    t_espera.append(espera)
-    t_salida.append(salida)
-    t_sistema.append(sistema)
-    t_caja_libre = salida
-
-    df = pd.DataFrame ({
-        'Cliente': range (1, len(llegadas) + 1),
+    
+    # 2. Todo el bloque dentro del for debe llevar sangría (4 espacios)
+    for arr, dur in zip(llegadas, servicios):
+        inicio = max(arr, t_caja_libre)
+        espera = inicio - arr
+        salida = inicio + dur
+        sistema = salida - arr
+        
+        # IMPORTANTE: Estas líneas DEBEN estar DENTRO del bucle for
+        t_inicio.append(inicio)
+        t_espera.append(espera)
+        t_salida.append(salida)
+        t_sistema.append(sistema)
+        
+        t_caja_libre = salida
+        
+    # 3. Aquí todas las listas ya tienen 4 elementos y el DataFrame se crea sin error
+    df = pd.DataFrame({
+        'Cliente': range(1, len(llegadas) + 1),
         'T_Llegada': llegadas,
         'T_Servicio': servicios,
         'T_Inicio': t_inicio,
@@ -49,11 +52,11 @@ def ejec_colas_caja():
         'T_Salida': t_salida,
         'T_Sistema': t_sistema
     })
-
-    print("\n Tabla de Simulación")
+    
+    print("\nTabla de Simulación:")
     print(df.to_string(index=False))
-    print(f"\n Tiempo promedio de espera en fila: {df['T_Espera_Fila'].mean():.2} min")
-    print(f"Tiempo promedio total en sistema: {df['T_Sistema'].mean():.2f} min")
+    print(f"\nTiempo promedio de espera en fila : {df['T_Espera_Fila'].mean():.2f} min")
+    print(f"Tiempo promedio total en sistema  : {df['T_Sistema'].mean():.2f} min")
 
 # Generaodres Pseudoaleatorios
 
@@ -348,7 +351,7 @@ def menu_colas():
         print("B. Regresar al Menú princial")
         print("Q. Salir del programa")
 
-        opc = input("\Selecciona una opcion: ").strip().lower()
+        opc = input("\nSelecciona una opcion: ").strip().lower()
         if opc == '1': ejec_colas_caja(); pausa()
         elif opc == 'b': break
         elif opc in ['q', 'exit']: sys.exit(0)
@@ -364,8 +367,8 @@ def menu_generadores():
         print("B. Regresar al Menú princial")
         print("Q. Salir del programa")
 
-        opc = input("\Selecciona una opcion: ").strip().lower()
-        if opc == '1': ejec_congurecial_mixto; pausa()
+        opc = input("\nSelecciona una opcion: ").strip().lower()
+        if opc == '1': ejec_congurecial_mixto(); pausa()
         elif opc == 'b': break
         elif opc in ['q', 'exit']: sys.exit(0)
         else: print("Opcion no valida. Intenta de nuevo.")
@@ -383,11 +386,11 @@ def menu_pruebas():
         print("B. Regresar al Menú princial")
         print("Q. Salir del programa")
 
-        opc = input("\Selecciona una opcion: ").strip().lower()
-        if opc == '1': ejec_prueba_promedio; pausa()
-        elif opc == '2': ejec_prueba_ks; pausa()
-        elif opc == '3': ejec_prueba_poker; pausa()
-        elif opc == '4': ejec_prueba_corridas; pausa()
+        opc = input("\nSelecciona una opcion: ").strip().lower()
+        if opc == '1': ejec_prueba_promedio(); pausa()
+        elif opc == '2': ejec_prueba_ks(); pausa()
+        elif opc == '3': ejec_prueba_poker(); pausa()
+        elif opc == '4': ejec_prueba_corridas(); pausa()
         elif opc == 'b': break
         elif opc in ['q', 'exit']: sys.exit(0)
         else: print("Opcion no valida. Intenta de nuevo.")
@@ -404,10 +407,10 @@ def menu_variables():
         print("B. Regresar al Menú princial")
         print("Q. Salir del programa")
 
-        opc = input("\Selecciona una opcion: ").strip().lower()
-        if opc == '1': ejec_transformacion_inversa; pausa()
-        elif opc == '2': ejec_metodo_rechazo; pausa()
-        elif opc == '3': ejec_metodo_composicion; pausa()
+        opc = input("\nSelecciona una opcion: ").strip().lower()
+        if opc == '1': ejec_transformacion_inversa(); pausa()
+        elif opc == '2': ejec_metodo_rechazo(); pausa()
+        elif opc == '3': ejec_metodo_composicion(); pausa()
         elif opc == 'b': break
         elif opc in ['q', 'exit']: sys.exit(0)
         else: print("Opcion no valida. Intenta de nuevo.")
