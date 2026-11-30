@@ -8,12 +8,11 @@ relaciones de recurrencia modular
 
 """
 
-from abc import ABC, abstractmethod
+from typing import Any
 import pandas as pd
-from typing import Any, Iterable
 
 
-def generador_congruencia_mixto(X0: int, a: int, c: int, m: int, n: int) -> pd.DataFrame:
+def generador_congruencia_mixto(X0: int, a: int, c: int, m: int, n: int) -> list[dict[str, Any]]:
     """
     Genera números pseudoaleatorios uniformemente distribuidos en (0,1) mediante
     relaciones de recurrencia modular.
